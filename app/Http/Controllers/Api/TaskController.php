@@ -13,7 +13,8 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return Task::latest()->get();
+        // Return only tasks belonging to the logged-in user
+        return auth()->user()->tasks()->latest()->get();
     }
 
     /**
@@ -27,9 +28,8 @@ class TaskController extends Controller
             'status' => 'in:pending,in_progress,completed',
         ]);
 
-        $task = Task::create($validated);
+        return $request->user()->tasks()->create($validated);
 
-        return response()->json($task, 201);
     }
 
     /**

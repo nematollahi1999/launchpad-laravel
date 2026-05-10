@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,12 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        // Ensure API 404s return JSON
-        $exceptions->shouldRenderJsonWhen(function($request, $e){
+    ->withExceptions(function (Exceptions $exceptions) {
+        // Force JSON response for all API requests when unauthenticated
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->is('api/*')) {
-                return true;
+                return response()->json([
+                    'message' => 'Unauthenticated.'
+                ], 401);
             }
-            return request()->expectsJson();
         });
     })->create();
